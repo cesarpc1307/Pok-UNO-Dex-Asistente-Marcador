@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+    <linearGradient id="swordShield" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00A1E9"/>
+      <stop offset="50%" stop-color="#FFCB05"/>
+      <stop offset="100%" stop-color="#E5005A"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="20" y="20" width="472" height="472" rx="96" fill="none" stroke="url(#swordShield)" stroke-width="14"/>
+  <!-- Pokeball outer -->
+  <circle cx="256" cy="256" r="158" fill="#FFFFFF" stroke="#0F172A" stroke-width="14"/>
+  <!-- Top half crimson/magenta -->
+  <path d="M 98 256 A 158 158 0 0 1 414 256 Z" fill="#E5005A"/>
+  <!-- Diagonal UNO-style oval accent -->
+  <ellipse cx="256" cy="256" rx="132" ry="72" transform="rotate(-24 256 256)" fill="none" stroke="#FFCB05" stroke-width="12" opacity="0.9"/>
+  <!-- Center band -->
+  <rect x="92" y="236" width="328" height="40" fill="#0F172A"/>
+  <!-- Center button -->
+  <circle cx="256" cy="256" r="48" fill="#0F172A"/>
+  <circle cx="256" cy="256" r="32" fill="#00A1E9"/>
+  <circle cx="256" cy="256" r="14" fill="#FFFFFF"/>
+</svg>

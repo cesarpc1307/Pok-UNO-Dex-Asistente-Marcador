@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>PokéUNO Dex — Asistente & Marcador</title>
+  <meta name="description" content="Aplicación compañera de mesa para UNO: Pokémon (Espada y Escudo / Mattel GTH24-4D70-G1): reglamento oficial, Pokédex de cartas, asistente rápido y marcador.">
+  <meta name="theme-color" content="#0F172A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="PokéUNO">
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Barra superior estilo SmartRotom / Espada y Escudo -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-emblem" aria-hidden="true">
+            <span class="emblem-top"></span>
+            <span class="emblem-core"></span>
+          </div>
+          <div class="brand-text">
+            <h1 class="brand-title">PokéUNO</h1>
+            <p class="brand-subtitle" data-i18n="brand.subtitle">Espada y Escudo · Companion</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" id="btn-install-app" class="btn btn-install hidden" aria-label="Instalar App">
+            <span class="btn-icon" aria-hidden="true">⬇</span>
+            <span data-i18n="header.install">Instalar App</span>
+          </button>
+
+          <button type="button" id="btn-ios-install" class="btn btn-ghost btn-sm hidden" aria-label="Cómo instalar">
+            <span aria-hidden="true">📲</span>
+            <span data-i18n="header.installGuide">Instalar</span>
+          </button>
+
+          <div class="lang-switch" role="group" aria-label="Idioma / Language">
+            <button type="button" class="lang-btn active" data-lang="es">ES</button>
+            <button type="button" class="lang-btn" data-lang="en">EN</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navegación principal -->
+      <nav class="main-nav" aria-label="Navegación principal">
+        <button type="button" class="nav-tab active" data-view="scorekeeper">
+          <span class="nav-icon" aria-hidden="true">🏆</span>
+          <span data-i18n="nav.scorekeeper">Marcador</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="pokedex">
+          <span class="nav-icon" aria-hidden="true">📱</span>
+          <span data-i18n="nav.pokedex">Pokédex</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="rules">
+          <span class="nav-icon" aria-hidden="true">📖</span>
+          <span data-i18n="nav.rules">Reglamento</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Contenido principal SPA -->
+    <main class="main-content">
+      <!-- VISTA 1: MARCADOR Y CALCULADORA -->
+      <section id="view-scorekeeper" class="view active" aria-labelledby="tab-scorekeeper">
+        <!-- Subvista: Configuración de partida -->
+        <div id="score-setup-panel" class="panel-stack">
+          <div class="card-surface hero-banner">
+            <div class="hero-badge" data-i18n="setup.editionBadge">Edición Mattel GTH24-4D70-G1</div>
+            <h2 data-i18n="setup.title">Nueva Partida</h2>
+            <p class="muted" data-i18n="setup.description">Configura de 2 a 10 entrenadores, elige la modalidad de puntuación y define la meta de puntos.</p>
+          </div>
+
+          <!-- Modalidad de puntuación -->
+          <div class="card-surface">
+            <h3 class="section-heading" data-i18n="setup.modeTitle">Modalidad de Puntuación</h3>
+            <div class="mode-grid" role="radiogroup" aria-label="Modalidad de puntuación">
+              <button type="button" class="mode-option active" data-mode="standard">
+                <div class="mode-header">
+                  <span class="mode-title" data-i18n="setup.modeStandard">Estándar (Al ganador)</span>
+                  <span class="badge badge-cyan" data-i18n="setup.officialTag">Oficial</span>
+                </div>
+                <p class="mode-desc" data-i18n="setup.modeStandardDesc">El ganador de cada ronda suma los puntos de las cartas restantes de los demás. Gana el primero en llegar a la meta.</p>
+              </button>
+
+              <button type="button" class="mode-option" data-mode="inverse">
+                <div class="mode-header">
+                  <span class="mode-title" data-i18n="setup.modeInverse">Alternativo (Inverso)</span>
+                  <span class="badge badge-magenta" data-i18n="setup.survivalTag">Supervivencia</span>
+                </div>
+                <p class="mode-desc" data-i18n="setup.modeInverseDesc">Cada jugador suma los puntos de sus propias cartas restantes. Al alcanzar la meta, gana quien tenga menos puntos.</p>
+              </button>
+            </div>
+          </div>
+
+          <!-- Meta de puntos -->
+          <div class="card-surface">
+            <div class="section-row">
+              <h3 class="section-heading" data-i18n="setup.targetTitle">Meta de Puntos</h3>
+              <span id="target-recommendation-note" class="hint-pill"></span>
+            </div>
+
+            <div class="target-input-row">
+              <label for="input-target-score" class="sr-only" data-i18n="setup.targetTitle">Meta de Puntos</label>
+              <input type="number" id="input-target-score" class="input-field input-lg" min="10" max="5000" step="10" value="500">
+              <span class="unit-label" data-i18n="common.pts">pts</span>
+            </div>
+
+            <div class="preset-chips" id="target-presets">
+              <button type="button" class="preset-chip" data-target="150">
+                <strong>150</strong> <span data-i18n="setup.presetQuick1v1">Rápida 1v1</span>
+              </button>
+              <button type="button" class="preset-chip" data-target="250">
+                <strong>250</strong> <span data-i18n="setup.presetQuick">Rápida / 2J</span>
+              </button>
+              <button type="button" class="preset-chip active" data-target="500">
+                <strong>500</strong> <span data-i18n="setup.presetOfficial">Oficial</span>
+              </button>
+              <button type="button" class="preset-chip" data-target="750">
+                <strong>750</strong> <span data-i18n="setup.presetLong">Torneo</span>
+              </button>
+              <button type="button" class="preset-chip" data-target="1000">
+                <strong>1000</strong> <span data-i18n="setup.presetMarathon">Maratón</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Jugadores -->
+          <div class="card-surface">
+            <div class="section-row">
+              <h3 class="section-heading">
+                <span data-i18n="setup.playersTitle">Entrenadores</span>
+                <span id="player-count-badge" class="count-pill">2 / 10</span>
+              </h3>
+              <button type="button" id="btn-add-player" class="btn btn-cyan btn-sm">
+                <span>+</span> <span data-i18n="setup.addPlayer">Añadir</span>
+              </button>
+            </div>
+
+            <div id="setup-players-list" class="players-setup-list"></div>
+
+            <button type="button" id="btn-start-match" class="btn btn-primary btn-block btn-lg">
+              <span data-i18n="setup.startMatch">Iniciar Partida</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Subvista: Partida Activa -->
+        <div id="score-active-panel" class="panel-stack hidden">
+          <!-- Cabecera de estado de partida -->
+          <div class="card-surface match-status-card">
+            <div class="match-meta">
+              <div class="meta-pills">
+                <span id="match-mode-badge" class="badge badge-cyan"></span>
+                <span id="match-target-badge" class="badge badge-yellow"></span>
+                <span id="match-round-badge" class="badge badge-slate"></span>
+              </div>
+              <div class="match-actions-inline">
+                <button type="button" id="btn-edit-target" class="btn btn-ghost btn-xs" data-i18n="match.editTarget">Meta</button>
+                <button type="button" id="btn-new-match" class="btn btn-ghost btn-xs danger-text" data-i18n="match.newMatch">Nueva</button>
+              </div>
+            </div>
+
+            <div class="match-primary-cta">
+              <button type="button" id="btn-open-round-modal" class="btn btn-primary btn-block btn-lg">
+                <span>➕</span> <span data-i18n="match.registerRound">Registrar Fin de Ronda</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Tabla de posiciones en vivo -->
+          <div class="card-surface">
+            <div class="section-row">
+              <h3 class="section-heading" data-i18n="match.leaderboard">Marcador en Vivo</h3>
+              <span id="match-leader-hint" class="muted small-text"></span>
+            </div>
+            <div id="leaderboard-list" class="leaderboard-list"></div>
+          </div>
+
+          <!-- Historial de rondas -->
+          <div class="card-surface">
+            <div class="section-row">
+              <h3 class="section-heading" data-i18n="match.history">Historial de Rondas</h3>
+              <button type="button" id="btn-undo-round" class="btn btn-ghost btn-xs hidden">
+                <span>↩</span> <span data-i18n="match.undoRound">Deshacer última</span>
+              </button>
+            </div>
+            <div id="round-history-list" class="history-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA 2: POKÉDEX DE CARTAS -->
+      <section id="view-pokedex" class="view" aria-labelledby="tab-pokedex">
+        <div class="card-surface">
+          <div class="section-row">
+            <div>
+              <h2 data-i18n="pokedex.title">Pokédex de Cartas</h2>
+              <p class="muted" data-i18n="pokedex.subtitle">Toca cualquier carta para ver su regla oficial, efecto al inicio de partida, puntuación y curiosidad.</p>
+            </div>
+          </div>
+
+          <div class="pokedex-controls">
+            <div class="search-box">
+              <span class="search-icon" aria-hidden="true">🔍</span>
+              <input type="search" id="pokedex-search" class="input-field" data-i18n-placeholder="pokedex.searchPlaceholder" placeholder="Buscar Pokémon, número, +4, Snorlax...">
+            </div>
+
+            <div class="filter-chips" id="pokedex-filters" role="group" aria-label="Filtrar cartas">
+              <button type="button" class="filter-chip active" data-filter="all" data-i18n="pokedex.filterAll">Todas (18)</button>
+              <button type="button" class="filter-chip" data-filter="number" data-i18n="pokedex.filterNumbers">Números (0-9)</button>
+              <button type="button" class="filter-chip" data-filter="action" data-i18n="pokedex.filterAction">Acción (20 pts)</button>
+              <button type="button" class="filter-chip" data-filter="wild" data-i18n="pokedex.filterWild">Comodines (50 pts)</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="pokedex-grid" class="pokedex-grid"></div>
+      </section>
+
+      <!-- VISTA 3: REGLAMENTO OFICIAL -->
+      <section id="view-rules" class="view" aria-labelledby="tab-rules">
+        <div id="rules-container" class="panel-stack"></div>
+      </section>
+    </main>
+
+    <!-- Pie de página obligatorio -->
+    <footer class="app-footer">
+      <p data-i18n="footer.attribution">Contenido y nombres de cartas basados en las reglas oficiales de Mattel Games (GTH24-4D70-G1) y documentación de WikiDex.net (licencia CC BY-SA). Pokémon y UNO son marcas registradas de Nintendo/Creatures Inc./GAME FREAK inc. y Mattel.</p>
+    </footer>
+  </div>
+
+  <!-- Botón flotante: Asistente Rápido de Dudas -->
+  <button type="button" id="fab-quick-help" class="fab-help" aria-label="¿Duda con una carta?">
+    <span class="fab-icon" aria-hidden="true">❓</span>
+    <span class="fab-text" data-i18n="fab.quickHelp">¿Duda con una carta?</span>
+  </button>
+
+  <!-- MODAL 1: ASISTENTE RÁPIDO DE DUDAS EN PARTIDA -->
+  <div id="modal-quick-help" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="quick-help-title">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div>
+          <h2 id="quick-help-title" data-i18n="quickHelp.title">Asistente Rápido de Dudas</h2>
+          <p class="muted small-text" data-i18n="quickHelp.subtitle">Consulta reglas al instante sin perder tu marcador.</p>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="modal-quick-help" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input type="search" id="quick-help-search" class="input-field" data-i18n-placeholder="quickHelp.searchPlaceholder" placeholder="Ej: Snorlax, +4, desafío, Greninja, inicio, UNO...">
+        </div>
+
+        <!-- Situaciones rápidas -->
+        <div class="quick-scenarios" id="quick-help-scenarios"></div>
+
+        <!-- Resultados rápidos / Selector visual de cartas especiales -->
+        <div id="quick-help-results" class="quick-help-results"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: DETALLE DE CARTA POKÉDEX -->
+  <div id="modal-card-detail" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="card-detail-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span id="card-detail-dex" class="badge badge-cyan"></span>
+          <h2 id="card-detail-title"></h2>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="modal-card-detail" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body" id="card-detail-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: REGISTRO DE RONDA (CALCULADORA VISUAL + ENTRADA DIRECTA) -->
+  <div id="modal-round-score" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="round-modal-title">
+    <div class="modal-card modal-xl">
+      <div class="modal-header">
+        <div>
+          <h2 id="round-modal-title" data-i18n="roundModal.title">Registrar Fin de Ronda</h2>
+          <p class="muted small-text" id="round-modal-subtitle"></p>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="modal-round-score" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Paso 1: Ganador de la ronda -->
+        <div class="round-step">
+          <h3 class="section-heading" data-i18n="roundModal.selectWinner">1. ¿Quién se quedó sin cartas (Ganador de la ronda)?</h3>
+          <div id="round-winner-selector" class="winner-pills"></div>
+        </div>
+
+        <!-- Paso 2: Puntos de las cartas restantes -->
+        <div class="round-step">
+          <div class="section-row">
+            <h3 class="section-heading" id="round-opponents-heading" data-i18n="roundModal.countCards">2. Cartas restantes de cada oponente</h3>
+            <span id="round-total-preview" class="badge badge-yellow"></span>
+          </div>
+          <div id="round-players-scoring" class="round-players-list"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close-modal="modal-round-score" data-i18n="common.cancel">Cancelar</button>
+        <button type="button" id="btn-confirm-round" class="btn btn-primary">
+          <span data-i18n="roundModal.confirm">Guardar Ronda</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: GANADOR DE LA PARTIDA -->
+  <div id="modal-winner" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="winner-modal-title">
+    <div class="modal-card winner-card-modal">
+      <div class="modal-header">
+        <h2 id="winner-modal-title" data-i18n="winnerModal.title">¡Tenemos Campeón!</h2>
+        <button type="button" class="modal-close" data-close-modal="modal-winner" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body" id="winner-modal-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close-modal="modal-winner" data-i18n="winnerModal.keepPlaying">Seguir viendo marcador</button>
+        <button type="button" id="btn-rematch" class="btn btn-primary" data-i18n="winnerModal.rematch">Revancha (mismos jugadores)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: GUÍA DE INSTALACIÓN PWA (iOS / Manual) -->
+  <div id="modal-install-guide" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="install-guide-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="install-guide-title" data-i18n="installModal.title">Instalar como App (PWA)</h2>
+        <button type="button" class="modal-close" data-close-modal="modal-install-guide" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body" id="install-guide-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 6: EDITAR META EN PARTIDA ACTIVA -->
+  <div id="modal-edit-target" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="edit-target-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="edit-target-title" data-i18n="editTargetModal.title">Cambiar Meta de Puntos</h2>
+        <button type="button" class="modal-close" data-close-modal="modal-edit-target" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="target-input-row">
+          <input type="number" id="input-edit-target" class="input-field input-lg" min="10" max="5000" step="10">
+          <span class="unit-label" data-i18n="common.pts">pts</span>
+        </div>
+        <div class="preset-chips" id="edit-target-presets">
+          <button type="button" class="preset-chip" data-edit-target="150">150</button>
+          <button type="button" class="preset-chip" data-edit-target="250">250</button>
+          <button type="button" class="preset-chip" data-edit-target="500">500</button>
+          <button type="button" class="preset-chip" data-edit-target="750">750</button>
+          <button type="button" class="preset-chip" data-edit-target="1000">1000</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close-modal="modal-edit-target" data-i18n="common.cancel">Cancelar</button>
+        <button type="button" id="btn-save-target" class="btn btn-primary" data-i18n="common.save">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
