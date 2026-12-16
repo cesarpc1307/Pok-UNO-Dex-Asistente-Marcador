@@ -2,7 +2,7 @@
 
 > **PokéUNO** es una aplicación web compañera de mesa (**PWA**) diseñada para partidas físicas de **UNO: Pokémon (Edición Espada y Escudo / Mattel GTH24-4D70-G1)**.
 
-🔗 **Abrir la app en línea:** `[https://<tu-usuario>.github.io/<tu-repositorio>](https://cesarpc1307.github.io/Pok-UNO-Dex-Asistente-Marcador/)` *(reemplaza con tu enlace de GitHub Pages)*
+🔗 **Abrir la app en línea:** [https://cesarpc1307.github.io/Pok-UNO-Dex-Asistente-Marcador/](https://cesarpc1307.github.io/Pok-UNO-Dex-Asistente-Marcador/)
 
 ---
 
